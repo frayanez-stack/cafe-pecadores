@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#c9892a">
   <title>Pecadores Stock</title>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     :root {
       --bg:#f5ede0; --bg2:#ece0ce; --bg3:#e4d4bc; --card:#ffffff;
@@ -285,7 +286,7 @@
           <button class="qty-btn" onclick="adjQty(1)">+</button>
         </div>
       </div>
-      <button class="btn btn-primary" onclick="saveMov()">✓ Guardar</button>
+      <button class="btn btn-primary" id="btn-guardar" onclick="saveMov()">✓ Guardar</button>
     </div>
   </div>
 </div>
@@ -411,6 +412,17 @@ const TABLE     = 'movimientos_simple';
 const db        = supabase.createClient(SUPA_URL, SUPA_KEY);
 
 const CLAVES  = {AR:'ar#8520',JG:'jg#3741',MS:'ms#6294',FY:'fy#1863'};
+
+/* ── EmailJS ── */
+const EMAILJS_SERVICE  = 'service_t6yhem2';
+const EMAILJS_TEMPLATE = 'template_3qunlve';
+const EMAILJS_KEY      = 'L2hSmva5yVYCYlgDS';
+const NOTIFY_EMAILS    = [
+  'frayanez@gmail.com',
+  'juan.gonzalezriveras1@gmail.com',
+  'andresriquelmepinto@gmail.com',
+  'martin.seltzer@gmail.com'
+];
 const LABEL   = {AR:'A.R.',JG:'J.G.',MS:'M.S.',FY:'F.Y.'};
 const USERS   = ['AR','JG','MS','FY'];
 
@@ -636,10 +648,14 @@ async function saveMov(){
   if(error){toast('Error al guardar: '+error.message);return;}
   const withTs={...row,created_at:new Date().toISOString()};
   syncSheets(withTs);
+  const stockRest=await calcProdStock(currentUser,cod);
+  sendEmailNotif(_movTipo, prod.nombre+' '+prod.f, qty, LABEL[currentUser], stockRest, cliente||null);
   const msg=cliente
     ? '✅ Guardado — '+qty+' × '+prod.nombre+(cliente?' → '+cliente:'')
     : '✅ Guardado — '+_movTipo+': '+qty+' × '+prod.nombre;
   toast(msg, 3500);
+  const btnG=document.getElementById('btn-guardar');
+  if(btnG){btnG.textContent='✓ Guardado';btnG.disabled=true;btnG.style.background='linear-gradient(135deg,#2d7a3a,#1e5c2a)';setTimeout(()=>{btnG.textContent='✓ Guardar';btnG.disabled=false;btnG.style.background='';},2500);}
   document.getElementById('mov-prod').value='';
   document.getElementById('mov-qty').value=1;
   document.getElementById('mov-cliente').value='';
@@ -695,6 +711,8 @@ async function saveTrasp(){
   if(error){toast('Error: '+error.message);return;}
   syncSheets({...rowSal,created_at:ts});
   syncSheets({...rowEnt,created_at:ts});
+  const stockTrsp=await calcProdStock(currentUser,cod);
+  sendEmailNotif('Traspaso → '+LABEL[dest], prod.nombre+' '+prod.f, qty, LABEL[currentUser], stockTrsp, null);
   toast('✅ Guardado — Traspaso: '+qty+' × '+prod.nombre+' → '+LABEL[dest], 3500);
   document.getElementById('trsp-prod').value='';
   document.getElementById('trsp-qty').value=1;
@@ -844,8 +862,43 @@ async function loadDash(){
   }
 }
 
+/* ══ EMAILJS ══ */
+function initEmailJS(){
+  if(typeof emailjs!=='undefined'){
+    emailjs.init({publicKey:EMAILJS_KEY});
+  }
+}
+async function sendEmailNotif(tipo, producto, cantidad, usuario, stockRestante, cliente){
+  try{
+    if(typeof emailjs==='undefined'){initEmailJS();await new Promise(r=>setTimeout(r,500));}
+    if(typeof emailjs==='undefined'){console.warn('EmailJS no disponible');return;}
+    const fecha=new Date().toLocaleString('es-CL',{timeZone:'America/Santiago'});
+    const stockStr=stockRestante!==null?String(stockRestante):'—';
+    const clienteStr=cliente?(' | Cliente: '+cliente):'';
+    for(const email of NOTIFY_EMAILS){
+      await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE,{
+        tipo:     tipo+(clienteStr),
+        producto: String(producto||''),
+        cantidad: String(cantidad||''),
+        usuario:  String(usuario||''),
+        fecha:    fecha,
+        monto:    '—',
+        stock:    stockStr,
+        to_email: email
+      });
+    }
+  }catch(e){console.warn('Email notif failed:',e.text||e.message||e);}
+}
+
 /* ══ INIT ══ */
 checkSession();
+window.addEventListener('DOMContentLoaded',()=>{
+  if(typeof emailjs!=='undefined') initEmailJS();
+  else{
+    const s=document.querySelector('script[src*="emailjs"]');
+    if(s) s.addEventListener('load',initEmailJS);
+  }
+});
 </script>
 </body>
 </html>
