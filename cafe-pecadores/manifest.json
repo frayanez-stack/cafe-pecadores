@@ -1,40 +1,24 @@
 {
-  "name": "Café Pecadores ERP",
+  "name": "Café Pecadores Stock",
   "short_name": "Pecadores",
-  "description": "Sistema de gestión interno — Café Pecadores",
-  "start_url": "/",
+  "description": "Control de stock Café Pecadores",
+  "start_url": "./stock-pecadores-v2.html",
   "display": "standalone",
-  "background_color": "#0d0705",
-  "theme_color": "#0d0705",
-  "orientation": "portrait-primary",
-  "lang": "es",
+  "background_color": "#f5ede0",
+  "theme_color": "#c9892a",
+  "orientation": "portrait",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "icon-512.png",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ],
-  "shortcuts": [
-    {
-      "name": "Nueva Venta",
-      "short_name": "Venta",
-      "url": "/?page=ventas",
-      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "Nueva Compra",
-      "short_name": "Compra",
-      "url": "/?page=compras",
-      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
-    }
-  ],
-  "categories": ["business", "productivity"]
+  ]
 }
