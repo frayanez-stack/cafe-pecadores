@@ -655,7 +655,7 @@ async function saveMov(){
     : '✅ Guardado — '+_movTipo+': '+qty+' × '+prod.nombre;
   toast(msg, 3500);
   const btnG=document.getElementById('btn-guardar');
-  if(btnG){btnG.textContent='✓ Guardado';btnG.disabled=true;btnG.style.background='linear-gradient(135deg,#2d7a3a,#1e5c2a)';setTimeout(()=>{btnG.textContent='✓ Guardar';btnG.disabled=false;btnG.style.background='';},2500);}
+  if(btnG){btnG.textContent='✓ Guardado... ¡Grande Pecador!! 🍻';btnG.disabled=true;btnG.style.background='linear-gradient(135deg,#2d7a3a,#1e5c2a)';setTimeout(()=>{btnG.textContent='✓ Guardar';btnG.disabled=false;btnG.style.background='';},2500);}
   document.getElementById('mov-prod').value='';
   document.getElementById('mov-qty').value=1;
   document.getElementById('mov-cliente').value='';
